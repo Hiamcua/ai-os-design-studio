@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-OS Design Studio · Chọn Phong Cách, Màu Sắc & Bố Cục</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --surface: #F6F8F6;
+      --hover: #EDF2EE;
+      --ink: #111827;
+      --muted: #4B5563;
+      --border: #E2E8E3;
+      --accent: #3F8B54;
+      --accent-soft: #E9F4EC;
+      --on-accent: #FFFFFF;
+      --warning: #D97706;
+      --warning-soft: #FEF3C7;
+      --blue: #2563EB;
+      --blue-soft: #DBEAFE;
+      --purple: #7C3AED;
+      --purple-soft: #EDE9FE;
+      --red: #DC2626;
+      --red-soft: #FEE2E2;
+      --radius-card: 14px;
+      --radius-sm: 10px;
+      --pad-card: 14px;
+      --pad-row: 10px 12px;
+      --font-heading: "Plus Jakarta Sans", "Inter", -apple-system, sans-serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 13px;
+      line-height: 1.5;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+    h1, h2, h3, h4 { font-family: var(--font-heading); margin: 0; letter-spacing: -0.015em; }
+
+    .app { max-width: 1380px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1.5px solid var(--border);
+    }
+    .tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .title-row h1 { font-size: 20px; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .seg {
+      display: inline-flex; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 999px; padding: 2px; gap: 2px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--accent); color: var(--on-accent); }
+
+    .btn-primary {
+      border: none; background: var(--accent); color: var(--on-accent); font-family: inherit;
+      font-size: 12.5px; font-weight: 700; padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.92; }
+
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 1040px) { .grid { grid-template-columns: 1fr; } }
+
+    .studio-panel {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .studio-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--bg); border-bottom: 1.5px solid var(--border);
+    }
+    .stab {
+      border: none; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 12px; font-weight: 700; padding: 11px 8px; cursor: pointer;
+      border-bottom: 2.5px solid transparent; transition: all 0.15s ease;
+    }
+    .stab:hover { color: var(--ink); background: var(--hover); }
+    .stab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--surface); }
+
+    .studio-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .sec-label {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;
+    }
+
+    .theme-list { display: flex; flex-direction: column; gap: 8px; }
+    .theme-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--bg); cursor: pointer; text-align: left;
+      color: var(--ink); transition: all 0.15s ease;
+    }
+    .theme-card:hover { border-color: var(--accent); background: var(--hover); }
+    .theme-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .swatches { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+    .dot { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.12); }
+
+    .color-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--bg);
+    }
+    input[type="color"] {
+      width: 34px; height: 28px; border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 0; background: transparent; cursor: pointer;
+    }
+    input[type="text"], textarea {
+      width: 100%; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+      background: var(--bg); color: var(--ink); font-family: inherit; font-size: 12.5px;
+      padding: 8px 10px; outline: none;
+    }
+    input[type="text"]:focus, textarea:focus { border-color: var(--accent); }
+
+    .opt-list { display: flex; flex-direction: column; gap: 7px; }
+    .opt-item {
+      display: flex; align-items: flex-start; gap: 9px; padding: 9px 11px;
+      border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--bg);
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .opt-item:hover { background: var(--hover); }
+    .opt-item.active { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-item input { margin-top: 2px; accent-color: var(--accent); cursor: pointer; }
+    .opt-name { font-weight: 700; font-size: 12.5px; }
+    .opt-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+      border: 1.5px solid var(--border); background: var(--bg); font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .chip input { accent-color: var(--accent); margin: 0; }
+
+    .step-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-top: 10px; border-top: 1px solid var(--border);
+    }
+    .btn-ghost {
+      border: 1.5px solid var(--border); background: var(--bg); color: var(--ink);
+      font-family: inherit; font-size: 12px; font-weight: 700; padding: 6px 12px;
+      border-radius: 999px; cursor: pointer;
+    }
+    .btn-ghost:hover { background: var(--hover); }
+
+    .preview-shell {
+      position: sticky; top: 16px;
+      background: var(--bg); border: 1.5px solid var(--border); border-radius: var(--radius-card);
+      overflow: hidden; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
+    }
+    .preview-bar {
+      padding: 10px 16px; background: var(--surface); border-bottom: 1.5px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .pbadge {
+      font-family: var(--font-mono); font-size: 11px; padding: 3px 9px; border-radius: 999px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+    }
+    .preview-inner { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+    .cb-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .cb-brand { display: flex; align-items: center; gap: 10px; }
+    .cb-logo {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      background: var(--accent); color: var(--on-accent);
+      display: grid; place-items: center; font-family: var(--font-heading); font-weight: 800; font-size: 14px;
+    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 9px; }
+    .kpi {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: var(--pad-card);
+    }
+    .kpi-l { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .kpi-v { font-family: var(--font-heading); font-size: 21px; font-weight: 800; margin-top: 2px; }
+    .kpi-v.ac { color: var(--accent); }
+    .kpi-v.am { color: var(--warning); }
+
+    .ptabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1.5px solid var(--border); padding-bottom: 9px; }
+    .ptab {
+      border: 1.5px solid transparent; background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    }
+    .ptab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .rows { display: flex; flex-direction: column; gap: 7px; }
+    .row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: var(--pad-row); border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border); background: var(--surface);
+    }
+    .row-l { display: flex; align-items: center; gap: 9px; flex: 1; min-width: 210px; }
+    .chk {
+      width: 18px; height: 18px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--bg);
+      display: grid; place-items: center; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    }
+    .chk.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .tname { font-weight: 700; font-size: 12.5px; }
+    .tname.done { text-decoration: line-through; color: var(--muted); }
+    .tmeta { font-size: 11px; color: var(--muted); }
+
+    .badges { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .p-g { background: var(--accent-soft); color: var(--accent); }
+    .p-a { background: var(--warning-soft); color: var(--warning); }
+    .p-b { background: var(--blue-soft); color: var(--blue); }
+    .p-p { background: var(--purple-soft); color: var(--purple); }
+    .p-r { background: var(--red-soft); color: var(--red); }
+    .p-x { background: var(--hover); color: var(--muted); }
+
+    .split { display: grid; grid-template-columns: 215px 1fr; gap: 12px; }
+    @media (max-width: 720px) { .split { grid-template-columns: 1fr; } }
+    .side {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .sitem { padding: 9px 10px; border-radius: var(--radius-sm); border: 1.5px solid var(--accent); background: var(--accent-soft); }
+
+    .kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 860px) { .kanban { grid-template-columns: repeat(2, 1fr); } }
+    .kcol {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: 9px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .khead { font-size: 11.5px; font-weight: 800; display: flex; justify-content: space-between; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    .kcard { background: var(--bg); border: 1.5px solid var(--border); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; gap: 5px; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .card {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm); padding: var(--pad-card); display: flex; flex-direction: column; gap: 7px;
+    }
+    .bar { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--accent); }
+
+    pre.summary {
+      margin: 0; padding: 10px 12px; border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--accent); background: var(--bg);
+      font-family: var(--font-mono); font-size: 11px; line-height: 1.55; white-space: pre-wrap; color: var(--ink);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div>
+        <div class="title-row">
+          <span class="tag" id="brandBadge">DESIGN STUDIO · TEAM HUB AI-FIRST</span>
+          <h1>Chọn Phong Cách, Màu Sắc &amp; Bố Cục Giao Diện</h1>
+        </div>
+        <div class="sub">
+          Trải nghiệm trực tiếp bộ nhận diện thương hiệu và bố cục ngay trên dữ liệu mẫu, sau đó chốt lựa chọn gửi lại trong 1 bước.
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="seg" id="modeSeg">
+          <button class="seg-btn" data-mode="auto">Auto</button>
+          <button class="seg-btn active" data-mode="light">Sáng</button>
+          <button class="seg-btn" data-mode="dark">Tối</button>
+        </div>
+        <button class="btn-primary" id="topCopyBtn">Chốt &amp; Copy lựa chọn</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="studio-panel">
+        <div class="studio-tabs">
+          <button class="stab active" data-stab="style">1. Phong cách</button>
+          <button class="stab" data-stab="layout">2. Bố cục</button>
+          <button class="stab" data-stab="submit">3. Góp ý &amp; Chốt</button>
+        </div>
+        <div class="studio-body" id="studioBody"></div>
+      </div>
+
+      <div class="preview-shell">
+        <div class="preview-bar">
+          <span style="font-family:var(--font-mono);font-size:11px;font-weight:700;">XEM TRƯỚC TRỰC QUAN (TƯƠNG TÁC THẬT)</span>
+          <span class="pbadge" id="previewMeta"></span>
+        </div>
+        <div class="preview-inner" id="livePreview"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BRAND_THEMES = [
+      {
+        id: "solo-business",
+        name: "Solo Business Design",
+        desc: "Xanh Sage tinh gọn · Sáng sạch, tự chủ & bền vững",
+        light: { bg: "#FFFFFF", surface: "#F6F8F6", hover: "#EDF2EE", ink: "#111827", muted: "#4B5563", border: "#E2E8E3", accent: "#3F8B54", soft: "#E9F4EC", onAccent: "#FFFFFF" },
+        dark:  { bg: "#141815", surface: "#1C221D", hover: "#242C25", ink: "#F3F6F4", muted: "#9CA3AF", border: "#2C352E", accent: "#52B06B", soft: "rgba(82,176,107,0.16)", onAccent: "#0B140E" }
+      },
+      {
+        id: "editorial-warm",
+        name: "Editorial Warm",
+        desc: "Cam đất trên nền giấy kem ấm · Cảm giác tạp chí tinh tế",
+        light: { bg: "#FAF8F5", surface: "#F2EFE9", hover: "#E9E4DB", ink: "#1C1917", muted: "#78716C", border: "#D6D3CD", accent: "#C85A26", soft: "#FBECE4", onAccent: "#FFFFFF" },
+        dark:  { bg: "#181614", surface: "#221F1C", hover: "#2C2824", ink: "#F5F2ED", muted: "#A8A29E", border: "#36312C", accent: "#E07A48", soft: "rgba(224,122,72,0.18)", onAccent: "#181614" }
+      },
+      {
+        id: "executive-navy",
+        name: "Executive Navy",
+        desc: "Xanh dương đậm chuyên nghiệp · Phù hợp quản trị & đào tạo",
+        light: { bg: "#FFFFFF", surface: "#F8FAFC", hover: "#EEF2F7", ink: "#0F172A", muted: "#475569", border: "#DCE3EC", accent: "#1D4ED8", soft: "#E8F0FE", onAccent: "#FFFFFF" },
+        dark:  { bg: "#0F141E", surface: "#171F2E", hover: "#1F2A3E", ink: "#F1F5F9", muted: "#94A3B8", border: "#293548", accent: "#60A5FA", soft: "rgba(96,165,250,0.18)", onAccent: "#0B1220" }
+      },
+      {
+        id: "minimal-mono",
+        name: "Minimal Monochrome",
+        desc: "Đen trắng tối giản tuyệt đối · Tập trung 100% nội dung",
+        light: { bg: "#FFFFFF", surface: "#F7F7F7", hover: "#EDEDED", ink: "#111111", muted: "#52525B", border: "#E4E4E7", accent: "#18181B", soft: "#EAEAEF", onAccent: "#FFFFFF" },
+        dark:  { bg: "#111113", surface: "#1A1A1E", hover: "#242429", ink: "#FAFAFA", muted: "#A1A1AA", border: "#2E2E35", accent: "#F4F4F5", soft: "rgba(244,244,245,0.14)", onAccent: "#111113" }
+      },
+      {
+        id: "soft-plum",
+        name: "Soft Plum Studio",
+        desc: "Tím mận dịu thanh lịch · Phù hợp team sáng tạo nội dung",
+        light: { bg: "#FFFFFF", surface: "#F9F7FC", hover: "#F1ECF9", ink: "#1E1B2E", muted: "#5B5470", border: "#E6E0F0", accent: "#6D28D9", soft: "#EFE9FD", onAccent: "#FFFFFF" },
+        dark:  { bg: "#16131E", surface: "#201C2B", hover: "#2A2538", ink: "#F5F3FA", muted: "#A69EC0", border: "#352F47", accent: "#A78BFA", soft: "rgba(167,139,250,0.18)", onAccent: "#14101D" }
+      }
+    ];
+
+    const LAYOUTS = [
+      { id: "focus", name: "Gọn nhẹ hằng ngày (Daily Focus)", desc: "Mở ra thấy ngay việc cần làm, bấm 1 chạm là xong. Đổi tab xem Dự án, Cuộc họp, Tài liệu." },
+      { id: "split", name: "Điều hành 2 cột (Split-View)", desc: "Cột trái chọn Dự án/Nhân sự, cột phải xem chi tiết toàn bộ việc liên quan." },
+      { id: "kanban", name: "Bảng Kanban 4 bước", desc: "Nhìn rõ luồng Cần làm → Đang làm → Chờ duyệt → Hoàn tất cho họp tuần team." },
+      { id: "cards", name: "Tổng quan đa khối (Command Cards)", desc: "Bao quát cùng lúc Dự án, Việc cần duyệt gấp, Cuộc họp & Tài liệu mới." }
+    ];
+
+    const KPIS = [
+      { id: "todo", label: "Cần làm" },
+      { id: "doing", label: "Đang làm" },
+      { id: "review", label: "Chờ duyệt" },
+      { id: "done", label: "Hoàn tất" },
+      { id: "projects", label: "Dự án chạy" },
+      { id: "docs", label: "Tài liệu" }
+    ];
+
+    const TABS = [
+      { id: "tasks", label: "Đầu việc" },
+      { id: "projects", label: "Dự án" },
+      { id: "meetings", label: "Cuộc họp" },
+      { id: "docs", label: "Tài liệu" },
+      { id: "team", label: "Nhân sự" }
+    ];
+
+    const PREFS = [
+      "Ưu tiên thật dễ dùng cho nhân sự mới",
+      "Làm nổi bật các việc đang Chờ duyệt",
+      "Hiển thị rõ việc có AI / Tự động hỗ trợ",
+      "Có nút thêm đầu việc nhanh 1 chạm"
+    ];
+
+    const DEMO_TASKS = [
+      { id: 1, name: "Xác nhận định hướng kiến trúc 3 lớp AI-First", status: "Chờ duyệt", exec: "Thủ công", prio: "Gấp", owner: "Project Lead" },
+      { id: 2, name: "Chọn phong cách màu sắc & bố cục giao diện chính", status: "Đang làm", exec: "AI hỗ trợ", prio: "Cao", owner: "Design & Ops" },
+      { id: 3, name: "Hoàn thiện giao diện tương tác & gắn lên Notion", status: "Cần làm", exec: "AI hỗ trợ", prio: "Cao", owner: "Kỹ thuật" },
+      { id: 4, name: "Tự động nhắc hạn & tổng hợp tiến độ cuối ngày", status: "Cần làm", exec: "Tự động", prio: "Trung bình", owner: "Worker" },
+      { id: 5, name: "Khởi tạo 5 bảng dữ liệu tinh gọn & kết nối 2 chiều", status: "Hoàn tất", exec: "AI hỗ trợ", prio: "Gấp", owner: "Kỹ thuật" },
+      { id: 6, name: "Thiết kế tài liệu trực quan giới thiệu hệ thống mới", status: "Hoàn tất", exec: "AI hỗ trợ", prio: "Cao", owner: "Design & Ops" }
+    ];
+
+    const DEMO_MEETINGS = [
+      { title: "Kickoff kiến trúc 3 lớp & chốt hệ thống dữ liệu", status: "Đã chốt & Giao việc", note: "Thống nhất làm mới Team Hub gọn gàng, 0 formula phức tạp." },
+      { title: "Review phong cách & chốt giao diện Team Hub", status: "Sắp diễn ra", note: "Chốt màu sắc, bố cục và các nút tương tác 1 chạm." }
+    ];
+
+    const DEMO_DOCS = [
+      { title: "Kiến trúc 3 lớp AI-First — Team Hub", cat: "Định hướng", status: "Đang áp dụng" },
+      { title: "Quy chuẩn 5 bảng dữ liệu tinh gọn", cat: "Quy trình", status: "Đang áp dụng" },
+      { title: "Infographic giới thiệu hệ thống vận hành mới", cat: "Trình bày", status: "Cần cập nhật" }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const initClient = params.get("client") || "Team Hub AI-First";
+    const initTheme = BRAND_THEMES.some(t => t.id === params.get("theme")) ? params.get("theme") : "solo-business";
+
+    const st = {
+      studioTab: "style",
+      clientName: initClient,
+      brandId: initTheme,
+      customAccent: "",
+      mode: "light",
+      density: "comfortable",
+      radius: "soft",
+      layout: "focus",
+      kpis: new Set(["todo", "doing", "review", "done"]),
+      tabs: new Set(["tasks", "projects", "meetings", "docs"]),
+      prefs: new Set([PREFS[0], PREFS[1]]),
+      activePreviewTab: "tasks",
+      execFilter: "all",
+      note: "",
+      copyMsg: "",
+      tasks: JSON.parse(JSON.stringify(DEMO_TASKS))
+    };
+
+    function hexToSoft(hex, isDark) {
+      const c = hex.replace("#", "");
+      if (c.length !== 6) return isDark ? "rgba(82,176,107,0.16)" : "#E9F4EC";
+      const r = parseInt(c.slice(0,2), 16), g = parseInt(c.slice(2,4), 16), b = parseInt(c.slice(4,6), 16);
+      return `rgba(${r}, ${g}, ${b}, ${isDark ? 0.18 : 0.12})`;
+    }
+
+    function applyVisualTokens() {
+      const resolvedMode = st.mode === "auto"
+        ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")
+        : st.mode;
+      const preset = BRAND_THEMES.find(t => t.id === st.brandId) || BRAND_THEMES[0];
+      const pal = preset[resolvedMode];
+      const accent = st.customAccent || pal.accent;
+      const soft = st.customAccent ? hexToSoft(st.customAccent, resolvedMode === "dark") : pal.soft;
+      const root = document.documentElement.style;
+
+      root.setProperty("--bg", pal.bg);
+      root.setProperty("--surface", pal.surface);
+      root.setProperty("--hover", pal.hover);
+      root.setProperty("--ink", pal.ink);
+      root.setProperty("--muted", pal.muted);
+      root.setProperty("--border", pal.border);
+      root.setProperty("--accent", accent);
+      root.setProperty("--accent-soft", soft);
+      root.setProperty("--on-accent", st.customAccent ? "#FFFFFF" : pal.onAccent);
+      root.setProperty("--radius-card", st.radius === "soft" ? "14px" : "8px");
+      root.setProperty("--radius-sm", st.radius === "soft" ? "10px" : "6px");
+      root.setProperty("--pad-card", st.density === "comfortable" ? "14px" : "9px 11px");
+      root.setProperty("--pad-row", st.density === "comfortable" ? "10px 12px" : "7px 10px");
+
+      document.getElementById("brandBadge").textContent = `${preset.name.toUpperCase()} · ${st.clientName.toUpperCase()}`;
+      document.querySelectorAll("#modeSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === st.mode));
+    }
+
+    const pill = (v) => {
+      if (["Hoàn tất", "Đang áp dụng", "Đã chốt & Giao việc", "Tự động"].includes(v)) return `<span class="pill p-g">${v}</span>`;
+      if (["Chờ duyệt", "Cần cập nhật", "Cao"].includes(v)) return `<span class="pill p-a">${v}</span>`;
+      if (v === "Đang làm") return `<span class="pill p-b">${v}</span>`;
+      if (v === "AI hỗ trợ") return `<span class="pill p-p">${v}</span>`;
+      if (v === "Gấp") return `<span class="pill p-r">${v}</span>`;
+      return `<span class="pill p-x">${v}</span>`;
+    };
+
+    function buildSummaryText() {
+      const theme = BRAND_THEMES.find(t => t.id === st.brandId);
+      const lay = LAYOUTS.find(l => l.id === st.layout);
+      return [
+        `CHỐT GIAO DIỆN — ${st.clientName.toUpperCase()}`,
+        `- Phong cách màu: ${theme ? theme.name : st.brandId}${st.customAccent ? ` (Màu riêng: ${st.customAccent})` : ""}`,
+        `- Chế độ / Hình khối: ${st.mode.toUpperCase()} · Mật độ ${st.density === "comfortable" ? "Thoáng" : "Gọn"} · Bo góc ${st.radius === "soft" ? "Mềm (14px)" : "Sắc nét (8px)"}`,
+        `- Kiểu bố cục: ${lay ? lay.name : st.layout}`,
+        `- Thẻ KPI: ${KPIS.filter(k => st.kpis.has(k.id)).map(k => k.label).join(" · ") || "Ẩn"}`,
+        `- Tab hiển thị: ${TABS.filter(t => st.tabs.has(t.id)).map(t => t.label).join(" · ") || "Chưa chọn"}`,
+        `- Ưu tiên mong muốn: ${[...st.prefs].join(" | ") || "Không chọn thêm"}`,
+        st.note.trim() ? `- Góp ý thêm: ${st.note.trim()}` : null
+      ].filter(Boolean).join("\n");
+    }
+
+    function renderStudioBody() {
+      document.querySelectorAll(".stab").forEach(b => b.classList.toggle("active", b.dataset.stab === st.studioTab));
+      const body = document.getElementById("studioBody");
+
+      if (st.studioTab === "style") {
+        const curTheme = BRAND_THEMES.find(t => t.id === st.brandId);
+        const curHex = st.customAccent || (curTheme ? curTheme.light.accent : "#3F8B54");
+        body.innerHTML = `
+          <div>
+            <div class="sec-label">Bộ nhận diện gợi ý sẵn</div>
+            <div class="theme-list">
+              ${BRAND_THEMES.map(t => `
+                <button class="theme-card ${st.brandId === t.id && !st.customAccent ? "active" : ""}" data-brand="${t.id}">
+                  <div>
+                    <div class="opt-name">${t.name}</div>
+                    <div class="opt-desc">${t.desc}</div>
+                  </div>
+                  <div class="swatches">
+                    <span class="dot" style="background:${t.light.bg}"></span>
+                    <span class="dot" style="background:${t.light.surface}"></span>
+                    <span class="dot" style="background:${t.light.accent}"></span>
+                  </div>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-label">Hoặc chấm màu thương hiệu riêng</div>
+            <div class="color-row">
+              <div>
+                <div class="opt-name">Màu nhấn chính (Accent)</div>
+                <div class="opt-desc">${st.customAccent ? `Đang dùng màu riêng ${st.customAccent}` : `Đang theo bộ ${curTheme.name}`}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input type="color" id="accentPicker" value="${curHex}" />
+                ${st.customAccent ? `<button class="btn-ghost" id="resetAccent" style="padding:4px 9px;font-size:11px;">Đặt lại</button>` : ""}
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <div class="sec-label">Mật độ hiển thị</div>
+              <div class="seg" style="width:100%;">
+                <button class="seg-btn ${st.density === "comfortable" ? "active" : ""}" style="flex:1" data-den="comfortable">Thoáng</button>
+                <button class="seg-btn ${st.density === "compact" ? "active" : ""}" style="flex:1" data-den="compact">Gọn</button>
+              </div>
+            </div>
+            <div>
+              <div class="sec-label">Kiểu bo góc</div>
+              <div class="seg" style="width:100%;">
+                <button class="seg-btn ${st.radius === "soft" ? "active" : ""}" style="flex:1" data-rad="soft">Mềm</button>
+                <button class="seg-btn ${st.radius === "sharp" ? "active" : ""}" style="flex:1" data-rad="sharp">Sắc nét</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <span class="tmeta">Bước 1 / 3</span>
+            <button class="btn-primary" data-go="layout">Tiếp theo: Chọn Bố cục →</button>
+          </div>
+        `;
+      } else if (st.studioTab === "layout") {
+        body.innerHTML = `
+          <div>
+            <div class="sec-label">4 Kiểu bố cục chính</div>
+            <div class="opt-list">
+              ${LAYOUTS.map(l => `
+                <label class="opt-item ${st.layout === l.id ? "active" : ""}">
+                  <input type="radio" name="lay" value="${l.id}" ${st.layout === l.id ? "checked" : ""} />
+                  <div><div class="opt-name">${l.name}</div><div class="opt-desc">${l.desc}</div></div>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-label">Thẻ chỉ số trên cùng (KPI)</div>
+            <div class="chip-wrap">
+              ${KPIS.map(k => `
+                <label class="chip ${st.kpis.has(k.id) ? "active" : ""}">
+                  <input type="checkbox" data-kpi="${k.id}" ${st.kpis.has(k.id) ? "checked" : ""} />
+                  <span>${k.label}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-label">Các Tab dữ liệu hiển thị</div>
+            <div class="chip-wrap">
+              ${TABS.map(t => `
+                <label class="chip ${st.tabs.has(t.id) ? "active" : ""}">
+                  <input type="checkbox" data-tab="${t.id}" ${st.tabs.has(t.id) ? "checked" : ""} />
+                  <span>${t.label}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="step-nav">
+            <button class="btn-ghost" data-go="style">← Phong cách</button>
+            <button class="btn-primary" data-go="submit">Tiếp theo: Góp ý &amp; Chốt →</button>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div>
+            <div class="sec-label">Tên khách hàng / Người góp ý</div>
+            <input type="text" id="clientInput" value="${st.clientName}" placeholder="Nhập tên của bạn..." />
+          </div>
+
+          <div>
+            <div class="sec-label">Ưu tiên mong muốn</div>
+            <div class="chip-wrap">
+              ${PREFS.map((p, i) => `
+                <label class="chip ${st.prefs.has(p) ? "active" : ""}">
+                  <input type="checkbox" data-pref="${i}" ${st.prefs.has(p) ? "checked" : ""} />
+                  <span>${p}</span>
+                </label>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <div class="sec-label">Góp ý chi tiết thêm</div>
+            <textarea id="noteInput" rows="3" placeholder="VD: Muốn mở ra thấy ngay việc chờ duyệt, hoặc giữ màu xanh đậm hơn một chút...">${st.note}</textarea>
+          </div>
+
+          <div>
+            <div class="sec-label">Tóm tắt lựa chọn</div>
+            <pre class="summary" id="summaryPre">${buildSummaryText()}</pre>
+            ${st.copyMsg ? `<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--accent);">${st.copyMsg}</div>` : ""}
+          </div>
+
+          <div class="step-nav">
+            <button class="btn-ghost" data-go="layout">← Bố cục</button>
+            <button class="btn-primary" id="bottomCopyBtn">Copy lựa chọn gửi lại</button>
+          </div>
+        `;
+      }
+
+      bindStudioEvents();
+    }
+
+    function bindStudioEvents() {
+      document.querySelectorAll("[data-brand]").forEach(b => b.onclick = () => {
+        st.brandId = b.dataset.brand; st.customAccent = ""; renderAll();
+      });
+      const picker = document.getElementById("accentPicker");
+      if (picker) picker.oninput = (e) => { st.customAccent = e.target.value; applyVisualTokens(); renderPreview(); };
+      const resetAcc = document.getElementById("resetAccent");
+      if (resetAcc) resetAcc.onclick = () => { st.customAccent = ""; renderAll(); };
+      document.querySelectorAll("[data-den]").forEach(b => b.onclick = () => { st.density = b.dataset.den; renderAll(); });
+      document.querySelectorAll("[data-rad]").forEach(b => b.onclick = () => { st.radius = b.dataset.rad; renderAll(); });
+      document.querySelectorAll('input[name="lay"]').forEach(r => r.onchange = () => { st.layout = r.value; renderAll(); });
+      document.querySelectorAll("[data-kpi]").forEach(cb => cb.onchange = () => {
+        cb.checked ? st.kpis.add(cb.dataset.kpi) : st.kpis.delete(cb.dataset.kpi); renderAll();
+      });
+      document.querySelectorAll("[data-tab]").forEach(cb => cb.onchange = () => {
+        cb.checked ? st.tabs.add(cb.dataset.tab) : st.tabs.delete(cb.dataset.tab);
+        if (!st.tabs.has(st.activePreviewTab)) st.activePreviewTab = [...st.tabs][0] || "tasks";
+        renderAll();
+      });
+      document.querySelectorAll("[data-pref]").forEach(cb => cb.onchange = () => {
+        const val = PREFS[Number(cb.dataset.pref)];
+        cb.checked ? st.prefs.add(val) : st.prefs.delete(val);
+        renderStudioBody();
+      });
+      const ci = document.getElementById("clientInput");
+      if (ci) ci.oninput = (e) => { st.clientName = e.target.value || "Khách hàng"; applyVisualTokens(); document.getElementById("summaryPre").textContent = buildSummaryText(); renderPreview(); };
+      const ni = document.getElementById("noteInput");
+      if (ni) ni.oninput = (e) => { st.note = e.target.value; document.getElementById("summaryPre").textContent = buildSummaryText(); };
+      document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { st.studioTab = b.dataset.go; renderStudioBody(); });
+      const bCopy = document.getElementById("bottomCopyBtn");
+      if (bCopy) bCopy.onclick = copySummary;
+    }
+
+    function renderTabBody() {
+      const list = st.execFilter === "all" ? st.tasks : st.tasks.filter(t => t.exec === st.execFilter);
+      if (st.activePreviewTab === "projects") {
+        const done = st.tasks.filter(t => t.status === "Hoàn tất").length;
+        const pct = Math.round(done / st.tasks.length * 100);
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong>Triển khai Team Hub AI-First</strong>
+            <div class="badges">${pill("Đang làm")}${pill("Cao")}</div>
+          </div>
+          <div class="tmeta">Phụ trách: Project Lead · 2 Cuộc họp · 3 Tài liệu · ${st.tasks.length} Đầu việc</div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;"><span>Tiến độ hoàn thành</span><span style="color:var(--accent)">${done}/${st.tasks.length} (${pct}%)</span></div>
+          <div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }
+      if (st.activePreviewTab === "meetings") {
+        return `<div class="cards">${DEMO_MEETINGS.map(m => `<div class="card"><div>${pill(m.status)}</div><strong>${m.title}</strong><div class="tmeta">${m.note}</div></div>`).join("")}</div>`;
+      }
+      if (st.activePreviewTab === "docs") {
+        return `<div class="cards">${DEMO_DOCS.map(d => `<div class="card"><div class="badges">${pill(d.status)}<span class="pill p-p">${d.cat}</span></div><strong>${d.title}</strong></div>`).join("")}</div>`;
+      }
+      if (st.activePreviewTab === "team") {
+        return `<div class="card" style="max-width:380px;"><strong>Đội ngũ vận hành</strong><div class="tmeta">Phụ trách kiến trúc, nội dung &amp; điều phối AI-OS</div></div>`;
+      }
+      return `
+        <div class="badges" style="margin-bottom:2px;">
+          ${["all", "Thủ công", "AI hỗ trợ", "Tự động"].map(f => `
+            <button class="btn-ghost" data-ex="${f}" style="${st.execFilter === f ? "background:var(--accent);color:var(--on-accent);border-color:var(--accent);" : ""}padding:4px 10px;font-size:11px;">
+              ${f === "all" ? "Tất cả" : f}
+            </button>
+          `).join("")}
+        </div>
+        <div class="rows">
+          ${list.map(t => `
+            <div class="row">
+              <div class="row-l">
+                <button class="chk ${t.status === "Hoàn tất" ? "done" : ""}" data-tid="${t.id}">${t.status === "Hoàn tất" ? "✓" : ""}</button>
+                <div>
+                  <div class="tname ${t.status === "Hoàn tất" ? "done" : ""}">${t.name}</div>
+                  <div class="tmeta">${t.owner}</div>
+                </div>
+              </div>
+              <div class="badges">${pill(t.exec)}${pill(t.prio)}${pill(t.status)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function renderPreview() {
+      const theme = BRAND_THEMES.find(t => t.id === st.brandId);
+      const lay = LAYOUTS.find(l => l.id === st.layout);
+      document.getElementById("previewMeta").textContent = `${theme.name} · ${lay.name}`;
+
+      const done = st.tasks.filter(t => t.status === "Hoàn tất").length;
+      const rev = st.tasks.filter(t => t.status === "Chờ duyệt").length;
+      const doing = st.tasks.filter(t => t.status === "Đang làm").length;
+      const todo = st.tasks.filter(t => t.status === "Cần làm").length;
+      const pct = Math.round(done / st.tasks.length * 100);
+      const vals = { todo, doing, review: rev, done: `${done}/${st.tasks.length}`, projects: 1, docs: DEMO_DOCS.length };
+
+      const head = `
+        <div class="cb-head">
+          <div class="cb-brand">
+            <div class="cb-logo">TH</div>
+            <div>
+              <strong style="font-size:15px;">Team Hub</strong>
+              <div class="tmeta">Không gian làm việc · ${st.clientName}</div>
+            </div>
+          </div>
+          <button class="btn-primary" style="padding:6px 13px;font-size:11.5px;">+ Thêm việc nhanh</button>
+        </div>
+      `;
+
+      const kpiHtml = st.kpis.size ? `<div class="kpis">
+        ${KPIS.filter(k => st.kpis.has(k.id)).map(k => `
+          <div class="kpi">
+            <div class="kpi-l">${k.label}</div>
+            <div class="kpi-v ${k.id === "done" || k.id === "projects" ? "ac" : k.id === "review" ? "am" : ""}">${vals[k.id]}</div>
+          </div>
+        `).join("")}
+      </div>` : "";
+
+      const tabBar = st.tabs.size ? `<div class="ptabs">
+        ${TABS.filter(t => st.tabs.has(t.id)).map(t => `
+          <button class="ptab ${st.activePreviewTab === t.id ? "active" : ""}" data-ptab="${t.id}">${t.label}</button>
+        `).join("")}
+      </div>` : "";
+
+      let main = "";
+      if (st.layout === "split") {
+        main = `<div class="split">
+          <div class="side">
+            <div class="sec-label">Dự án đang chạy</div>
+            <div class="sitem"><strong style="font-size:12.5px;">Team Hub AI-First</strong><div class="tmeta">${done}/${st.tasks.length} hoàn tất</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">${tabBar}${renderTabBody()}</div>
+        </div>`;
+      } else if (st.layout === "kanban") {
+        main = `${tabBar}${st.activePreviewTab === "tasks" ? `<div class="kanban">
+          ${["Cần làm", "Đang làm", "Chờ duyệt", "Hoàn tất"].map(col => {
+            const list = st.tasks.filter(t => t.status === col);
+            return `<div class="kcol"><div class="khead"><span>${col}</span><span>${list.length}</span></div>
+              ${list.map(t => `<div class="kcard"><div class="tname" style="font-size:11.5px;">${t.name}</div><div class="badges">${pill(t.exec)}${pill(t.prio)}</div></div>`).join("")}
+            </div>`;
+          }).join("")}
+        </div>` : renderTabBody()}`;
+      } else if (st.layout === "cards") {
+        main = `<div class="cards">
+          <div class="card"><div class="sec-label">Dự án trọng tâm</div><strong>Team Hub AI-First</strong><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div><div class="tmeta">Tiến độ ${pct}% · 2 cuộc họp · 3 tài liệu</div></div>
+          <div class="card"><div class="sec-label">Việc cần xử lý ngay</div>${st.tasks.filter(t => t.status === "Chờ duyệt" || t.status === "Đang làm").map(t => `<div style="font-size:12px;">• ${t.name} ${pill(t.status)}</div>`).join("")}</div>
+        </div>${tabBar}${renderTabBody()}`;
+      } else {
+        main = `${tabBar}${renderTabBody()}`;
+      }
+
+      document.getElementById("livePreview").innerHTML = head + kpiHtml + main;
+
+      document.querySelectorAll("[data-ptab]").forEach(b => b.onclick = () => { st.activePreviewTab = b.dataset.ptab; renderPreview(); });
+      document.querySelectorAll("[data-ex]").forEach(b => b.onclick = () => { st.execFilter = b.dataset.ex; renderPreview(); });
+      document.querySelectorAll("[data-tid]").forEach(b => b.onclick = () => {
+        const item = st.tasks.find(x => x.id === Number(b.dataset.tid));
+        if (item) { item.status = item.status === "Hoàn tất" ? "Đang làm" : "Hoàn tất"; renderPreview(); }
+      });
+    }
+
+    async function copySummary() {
+      const txt = buildSummaryText();
+      st.studioTab = "submit";
+      try {
+        await navigator.clipboard.writeText(txt);
+        st.copyMsg = "Đã copy bản chốt giao diện! Chỉ cần dán qua Zalo hoặc Notion gửi lại nhé.";
+      } catch {
+        st.copyMsg = "Hãy bôi đen phần Tóm tắt lựa chọn ở trên để copy nhé.";
+      }
+      renderStudioBody();
+    }
+
+    function renderAll() {
+      applyVisualTokens();
+      renderStudioBody();
+      renderPreview();
+    }
+
+    document.querySelectorAll(".stab").forEach(b => b.onclick = () => { st.studioTab = b.dataset.stab; renderStudioBody(); });
+    document.querySelectorAll("#modeSeg .seg-btn").forEach(b => b.onclick = () => { st.mode = b.dataset.mode; renderAll(); });
+    document.getElementById("topCopyBtn").onclick = copySummary;
+
+    renderAll();
+  </script>
+</body>
+</html>
