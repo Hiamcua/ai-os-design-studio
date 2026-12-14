@@ -220,14 +220,49 @@
     .tname.done { text-decoration: line-through; color: var(--muted); }
     .tmeta { font-size: 11px; color: var(--muted); }
 
-    .badges { display: flex; gap: 5px; flex-wrap: wrap; }
-    .pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
-    .p-g { background: var(--accent-soft); color: var(--accent); }
-    .p-a { background: var(--warning-soft); color: var(--warning); }
-    .p-b { background: var(--blue-soft); color: var(--blue); }
-    .p-p { background: var(--purple-soft); color: var(--purple); }
-    .p-r { background: var(--red-soft); color: var(--red); }
-    .p-x { background: var(--hover); color: var(--muted); }
+    .badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Modern subtle status pill with crisp 1px border & status dot */
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 600; letter-spacing: -0.005em;
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--bg); color: var(--ink);
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 999px; flex-shrink: 0; }
+    .st-done { border-color: rgba(63, 139, 84, 0.28); background: var(--accent-soft); color: var(--accent); }
+    .st-done .status-dot { background: var(--accent); }
+    .st-review { border-color: rgba(217, 119, 6, 0.30); background: rgba(217, 119, 6, 0.08); color: var(--warning); }
+    .st-review .status-dot { background: var(--warning); }
+    .st-doing { border-color: rgba(37, 99, 235, 0.28); background: rgba(37, 99, 235, 0.08); color: var(--blue); }
+    .st-doing .status-dot { background: var(--blue); }
+    .st-todo { border-color: var(--border); background: var(--bg); color: var(--muted); }
+    .st-todo .status-dot { background: var(--muted); opacity: 0.65; }
+
+    /* Dedicated bright Date Deadline block */
+    .date-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 8px; border-radius: 8px; white-space: nowrap;
+      background: var(--bg); border: 1px solid var(--border); color: var(--ink);
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+    .date-chip svg { width: 12px; height: 12px; opacity: 0.7; flex-shrink: 0; }
+    .date-chip.soon {
+      background: rgba(217, 119, 6, 0.09); border-color: rgba(217, 119, 6, 0.32); color: var(--warning);
+    }
+    .date-chip.soon svg { opacity: 0.95; }
+    .date-chip.done {
+      background: transparent; border-color: var(--border); color: var(--muted); opacity: 0.72; box-shadow: none;
+    }
+
+    /* Subtle category tag for Docs */
+    .cat-chip {
+      display: inline-flex; align-items: center; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); white-space: nowrap;
+    }
 
     .split { display: grid; grid-template-columns: 215px 1fr; gap: 12px; }
     @media (max-width: 720px) { .split { grid-template-columns: 1fr; } }
@@ -369,17 +404,17 @@
     const PREFS = [
       "Ưu tiên thật dễ dùng cho nhân sự mới",
       "Làm nổi bật các việc đang Chờ duyệt",
-      "Hiển thị rõ việc có AI / Tự động hỗ trợ",
+      "Hiển thị rõ khối Deadline theo ngày",
       "Có nút thêm đầu việc nhanh 1 chạm"
     ];
 
     const DEMO_TASKS = [
-      { id: 1, name: "Xác nhận định hướng kiến trúc 3 lớp AI-First", status: "Chờ duyệt", exec: "Thủ công", prio: "Gấp", owner: "Project Lead" },
-      { id: 2, name: "Chọn phong cách màu sắc & bố cục giao diện chính", status: "Đang làm", exec: "AI hỗ trợ", prio: "Cao", owner: "Design & Ops" },
-      { id: 3, name: "Hoàn thiện giao diện tương tác & gắn lên Notion", status: "Cần làm", exec: "AI hỗ trợ", prio: "Cao", owner: "Kỹ thuật" },
-      { id: 4, name: "Tự động nhắc hạn & tổng hợp tiến độ cuối ngày", status: "Cần làm", exec: "Tự động", prio: "Trung bình", owner: "Worker" },
-      { id: 5, name: "Khởi tạo 5 bảng dữ liệu tinh gọn & kết nối 2 chiều", status: "Hoàn tất", exec: "AI hỗ trợ", prio: "Gấp", owner: "Kỹ thuật" },
-      { id: 6, name: "Thiết kế tài liệu trực quan giới thiệu hệ thống mới", status: "Hoàn tất", exec: "AI hỗ trợ", prio: "Cao", owner: "Design & Ops" }
+      { id: 1, name: "Xác nhận định hướng kiến trúc 3 lớp AI-First", status: "Chờ duyệt", deadline: "15/12", soon: true, owner: "Project Lead" },
+      { id: 2, name: "Chọn phong cách màu sắc & bố cục giao diện chính", status: "Đang làm", deadline: "16/12", soon: true, owner: "Design & Ops" },
+      { id: 3, name: "Hoàn thiện giao diện tương tác & gắn lên Notion", status: "Cần làm", deadline: "19/12", soon: false, owner: "Kỹ thuật" },
+      { id: 4, name: "Thiết lập nhắc hạn & tổng hợp tiến độ cuối ngày", status: "Cần làm", deadline: "22/12", soon: false, owner: "Vận hành" },
+      { id: 5, name: "Khởi tạo 5 bảng dữ liệu tinh gọn & kết nối 2 chiều", status: "Hoàn tất", deadline: "14/12", soon: false, owner: "Kỹ thuật" },
+      { id: 6, name: "Thiết kế tài liệu trực quan giới thiệu hệ thống mới", status: "Hoàn tất", deadline: "14/12", soon: false, owner: "Design & Ops" }
     ];
 
     const DEMO_MEETINGS = [
@@ -451,13 +486,24 @@
       document.querySelectorAll("#modeSeg .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === st.mode));
     }
 
-    const pill = (v) => {
-      if (["Hoàn tất", "Đang áp dụng", "Đã chốt & Giao việc", "Tự động"].includes(v)) return `<span class="pill p-g">${v}</span>`;
-      if (["Chờ duyệt", "Cần cập nhật", "Cao"].includes(v)) return `<span class="pill p-a">${v}</span>`;
-      if (v === "Đang làm") return `<span class="pill p-b">${v}</span>`;
-      if (v === "AI hỗ trợ") return `<span class="pill p-p">${v}</span>`;
-      if (v === "Gấp") return `<span class="pill p-r">${v}</span>`;
-      return `<span class="pill p-x">${v}</span>`;
+    const calSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+
+    const statusBadge = (v) => {
+      if (["Hoàn tất", "Đang áp dụng", "Đã chốt & Giao việc"].includes(v)) {
+        return `<span class="status-chip st-done"><span class="status-dot"></span>${v}</span>`;
+      }
+      if (["Chờ duyệt", "Cần cập nhật"].includes(v)) {
+        return `<span class="status-chip st-review"><span class="status-dot"></span>${v}</span>`;
+      }
+      if (v === "Đang làm") {
+        return `<span class="status-chip st-doing"><span class="status-dot"></span>${v}</span>`;
+      }
+      return `<span class="status-chip st-todo"><span class="status-dot"></span>${v}</span>`;
+    };
+
+    const dateBadge = (d, status, soon) => {
+      const cls = status === "Hoàn tất" ? "done" : (soon ? "soon" : "");
+      return `<span class="date-chip ${cls}" title="Hạn hoàn thành">${calSvg}<span>${d}</span></span>`;
     };
 
     function buildSummaryText() {
@@ -655,14 +701,13 @@
     }
 
     function renderTabBody() {
-      const list = st.execFilter === "all" ? st.tasks : st.tasks.filter(t => t.exec === st.execFilter);
       if (st.activePreviewTab === "projects") {
         const done = st.tasks.filter(t => t.status === "Hoàn tất").length;
         const pct = Math.round(done / st.tasks.length * 100);
         return `<div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <strong>Triển khai Team Hub AI-First</strong>
-            <div class="badges">${pill("Đang làm")}${pill("Cao")}</div>
+            <div class="badges">${dateBadge("28/12", "Đang làm", false)}${statusBadge("Đang làm")}</div>
           </div>
           <div class="tmeta">Phụ trách: Project Lead · 2 Cuộc họp · 3 Tài liệu · ${st.tasks.length} Đầu việc</div>
           <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;"><span>Tiến độ hoàn thành</span><span style="color:var(--accent)">${done}/${st.tasks.length} (${pct}%)</span></div>
@@ -670,24 +715,17 @@
         </div>`;
       }
       if (st.activePreviewTab === "meetings") {
-        return `<div class="cards">${DEMO_MEETINGS.map(m => `<div class="card"><div>${pill(m.status)}</div><strong>${m.title}</strong><div class="tmeta">${m.note}</div></div>`).join("")}</div>`;
+        return `<div class="cards">${DEMO_MEETINGS.map(m => `<div class="card"><div>${statusBadge(m.status)}</div><strong>${m.title}</strong><div class="tmeta">${m.note}</div></div>`).join("")}</div>`;
       }
       if (st.activePreviewTab === "docs") {
-        return `<div class="cards">${DEMO_DOCS.map(d => `<div class="card"><div class="badges">${pill(d.status)}<span class="pill p-p">${d.cat}</span></div><strong>${d.title}</strong></div>`).join("")}</div>`;
+        return `<div class="cards">${DEMO_DOCS.map(d => `<div class="card"><div class="badges">${statusBadge(d.status)}<span class="cat-chip">${d.cat}</span></div><strong>${d.title}</strong></div>`).join("")}</div>`;
       }
       if (st.activePreviewTab === "team") {
         return `<div class="card" style="max-width:380px;"><strong>Đội ngũ vận hành</strong><div class="tmeta">Phụ trách kiến trúc, nội dung &amp; điều phối AI-OS</div></div>`;
       }
       return `
-        <div class="badges" style="margin-bottom:2px;">
-          ${["all", "Thủ công", "AI hỗ trợ", "Tự động"].map(f => `
-            <button class="btn-ghost" data-ex="${f}" style="${st.execFilter === f ? "background:var(--accent);color:var(--on-accent);border-color:var(--accent);" : ""}padding:4px 10px;font-size:11px;">
-              ${f === "all" ? "Tất cả" : f}
-            </button>
-          `).join("")}
-        </div>
         <div class="rows">
-          ${list.map(t => `
+          ${st.tasks.map(t => `
             <div class="row">
               <div class="row-l">
                 <button class="chk ${t.status === "Hoàn tất" ? "done" : ""}" data-tid="${t.id}">${t.status === "Hoàn tất" ? "✓" : ""}</button>
@@ -696,7 +734,7 @@
                   <div class="tmeta">${t.owner}</div>
                 </div>
               </div>
-              <div class="badges">${pill(t.exec)}${pill(t.prio)}${pill(t.status)}</div>
+              <div class="badges">${dateBadge(t.deadline, t.status, t.soon)}${statusBadge(t.status)}</div>
             </div>
           `).join("")}
         </div>
@@ -757,14 +795,14 @@
           ${["Cần làm", "Đang làm", "Chờ duyệt", "Hoàn tất"].map(col => {
             const list = st.tasks.filter(t => t.status === col);
             return `<div class="kcol"><div class="khead"><span>${col}</span><span>${list.length}</span></div>
-              ${list.map(t => `<div class="kcard"><div class="tname" style="font-size:11.5px;">${t.name}</div><div class="badges">${pill(t.exec)}${pill(t.prio)}</div></div>`).join("")}
+              ${list.map(t => `<div class="kcard"><div class="tname" style="font-size:11.5px;">${t.name}</div><div class="badges">${dateBadge(t.deadline, t.status, t.soon)}<span class="tmeta">${t.owner}</span></div></div>`).join("")}
             </div>`;
           }).join("")}
         </div>` : renderTabBody()}`;
       } else if (st.layout === "cards") {
         main = `<div class="cards">
           <div class="card"><div class="sec-label">Dự án trọng tâm</div><strong>Team Hub AI-First</strong><div class="bar"><div class="bar-fill" style="width:${pct}%"></div></div><div class="tmeta">Tiến độ ${pct}% · 2 cuộc họp · 3 tài liệu</div></div>
-          <div class="card"><div class="sec-label">Việc cần xử lý ngay</div>${st.tasks.filter(t => t.status === "Chờ duyệt" || t.status === "Đang làm").map(t => `<div style="font-size:12px;">• ${t.name} ${pill(t.status)}</div>`).join("")}</div>
+          <div class="card"><div class="sec-label">Việc cần xử lý ngay</div>${st.tasks.filter(t => t.status === "Chờ duyệt" || t.status === "Đang làm").map(t => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;"><span>• ${t.name}</span><span class="badges">${dateBadge(t.deadline, t.status, t.soon)}${statusBadge(t.status)}</span></div>`).join("")}</div>
         </div>${tabBar}${renderTabBody()}`;
       } else {
         main = `${tabBar}${renderTabBody()}`;
